@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuleshov · Shortform Structure Studio</title>
+<meta name="description" content="레퍼런스 숏폼을 컷 구조로 분해하고, 자막 색상과 촬영 샷 리스트까지 만들어 주는 웹 도구">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo"><span class="tri"></span><b>KULESHOV</b><em>Shortform Structure Studio</em></div>
+  <nav class="menu">
+    <button id="mOpen">영상 열기</button>
+    <button id="mSample">예시 구조</button>
+    <button id="mJson">구조 내보내기 (.json)</button>
+  </nav>
+  <div class="tstatus" id="tstatus">대기 중</div>
+</header>
+
+<div class="opts">
+  <span id="optHint">영상을 열거나 예시를 불러오세요.</span>
+  <span class="sp"></span>
+  <button class="obtn" id="undo" disabled>↶ 되돌리기</button>
+</div>
+
+<div class="app">
+  <aside class="tools" id="tools">
+    <button data-step="1" class="on"><i>1</i><span>업로드</span></button>
+    <button data-step="2" class="lock"><i>2</i><span>컷 구조</span></button>
+    <button data-step="3" class="lock"><i>3</i><span>자막 색</span></button>
+    <button data-step="4" class="lock"><i>4</i><span>샷 리스트</span></button>
+  </aside>
+
+  <main class="work">
+
+    <!-- STEP 1 -->
+    <section class="view on" id="v1">
+      <div class="hero">
+        <i class="dtri t1"></i><i class="dtri t2"></i>
+        <div class="hero-l">
+          <div class="tag">STEP 01</div>
+          <h1 class="hd">Upload<br><span class="g">Reference</span></h1>
+          <p class="ds">숏폼 한 편을 올리면 컷, 색, 리듬을 분석해요.<br>영상은 브라우저 밖으로 나가지 않아요. (최대 90초)</p>
+          <div class="drop" id="drop"><b>영상을 끌어다 놓기</b><span>MP4 · MOV · WEBM</span></div>
+          <input type="file" id="file" accept="video/*" class="hidden">
+          <div class="row">
+            <button class="btn pri" id="bOpen">파일 선택</button>
+            <button class="btn" id="bSample">예시로 체험</button>
+          </div>
+          <div class="vwrap checker" id="v1video"><video id="vid" controls playsinline muted></video></div>
+          <div class="prog" id="prog"><i></i></div>
+          <div class="st" id="status"></div>
+        </div>
+        <div class="hero-r">
+          <div class="feat"><b>01</b><div><h3>Cut Detection</h3><p>컷 경계와 리듬</p></div></div>
+          <div class="feat"><b>02</b><div><h3>Caption Color</h3><p>자막 색상 HEX</p></div></div>
+          <div class="feat"><b>03</b><div><h3>Shot List</h3><p>촬영 체크리스트</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="view" id="v2">
+      <div class="vhead"><div class="tag">STEP 02</div><h2 class="hd s">Cut <span class="g">Structure</span></h2>
+        <p class="ds">타임라인을 눌러 컷을 추가하고, 레이어에서 합쳐요.</p></div>
+      <div class="stage checker" id="v2video"></div>
+      <div class="tlwrap">
+        <div class="tl" id="tl"><div id="tlSegs"></div><div class="playhead" id="playhead"></div></div>
+        <div class="axis" id="axis"></div>
+        <div class="row small"><button class="btn" id="addNow">현재 재생 위치에 컷 추가</button><span class="mute" id="rhythm"></span></div>
+      </div>
+      <div class="cards4" id="stats"></div>
+      <div class="diag" id="diag"></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="view" id="v3">
+      <div class="vhead"><div class="tag">STEP 03</div><h2 class="hd s">Caption <span class="g">Color</span></h2>
+        <p class="ds">영상 하단 색을 분석해 자막 색을 추천해요.<br>HEX를 누르면 복사돼요.</p></div>
+      <div class="cgrid">
+        <div class="phone"><canvas id="pv" width="540" height="960"></canvas><small class="mute" id="pvNote"></small></div>
+        <div class="pal">
+          <label class="lb">미리 볼 자막 문구</label>
+          <input class="field" id="capText" value="자막은 이렇게 보여요" maxlength="40">
+          <div id="palList"></div>
+          <div class="custom">
+            <label class="lb">내 색 확인</label>
+            <div class="row"><input type="color" id="cColor" value="#FFFFFF"><input class="field hex" id="cHex" value="#FFFFFF" maxlength="7"><button class="btn" id="cApply">미리보기에 적용</button></div>
+            <div class="mute" id="cRes"></div>
+          </div>
+          <p class="note">대비율이 높을수록 잘 읽혀요. 외곽선을 넣으면 더 좋아져요. 최종 선택은 직접 확인하세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="view" id="v4">
+      <div class="vhead"><div class="tag">STEP 04</div><h2 class="hd s">Shot <span class="g">List</span></h2>
+        <p class="ds">장소와 분위기를 적으면 촬영 체크리스트가 나와요.</p></div>
+      <div class="form">
+        <div><label class="lb">장소</label><input class="field" id="place" placeholder="예: 횡성호"></div>
+        <div><label class="lb">분위기</label><input class="field" id="mood" placeholder="예: 한적한 늦여름 오후"></div>
+        <div class="full"><label class="lb">담고 싶은 소재 (선택)</label><input class="field" id="subject" placeholder="예: 호수 위 윤슬"></div>
+      </div>
+      <div class="row">
+        <button class="btn pri" id="gen">샷 리스트 만들기</button>
+        <button class="btn" id="copy" disabled>마크다운 복사</button>
+        <button class="btn" id="dl" disabled>.md 저장</button>
+        <button class="btn" id="print" disabled>인쇄</button>
+      </div>
+      <div class="st" id="status3"></div>
+      <div class="pbar hidden" id="bar2"><span id="pcnt">0 / 0 촬영 완료</span><div class="pt"><i id="pbar"></i></div></div>
+      <div class="shots" id="shots"></div>
+      <details class="ai">
+        <summary>AI로 다듬기 (선택 · 실험)</summary>
+        <p class="note">본인 Gemini 키가 필요해요. 컷 대표 이미지와 입력 문구가 Google로 전송돼요. 키는 저장되지 않아요. 결과는 꼭 확인하세요.</p>
+        <div class="row"><input class="field key" id="key" type="password" placeholder="Gemini API 키" autocomplete="off"><button class="btn" id="ai">AI로 다듬기</button></div>
+        <div class="st" id="statusAi"></div>
+      </details>
+    </section>
+
+  </main>
+
+  <aside class="dock">
+    <div class="pnl">
+      <div class="ph2"><span>PROPERTIES</span><em>속성</em></div>
+      <div class="pb" id="props"><p class="mute">영상을 열면 정보가 표시돼요.</p></div>
+    </div>
+    <div class="pnl grow">
+      <div class="ph2"><span>LAYERS</span><em>컷 레이어</em></div>
+      <div class="pb layers" id="layers"><p class="mute">컷이 레이어로 쌓여요.</p></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
